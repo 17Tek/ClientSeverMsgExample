@@ -43,8 +43,6 @@ public class MainController implements Initializable {
     @FXML
     private Button clearBtn;
 
-
-
     @FXML
     private TextArea resultArea;
 
@@ -82,8 +80,6 @@ public class MainController implements Initializable {
             resultArea.appendText(host + " not listening on port "
                     + port + "\n");
         }
-
-
     }
 
 
@@ -204,7 +200,6 @@ public class MainController implements Initializable {
 
     private void connectToServer(ActionEvent event) {
 
-
         try {
             socket1 = new Socket("localhost", 6666);
 
@@ -221,8 +216,35 @@ public class MainController implements Initializable {
         } catch (Exception e) {
             updateTextClient("Error: " + e.getMessage() + "\n");
         }
+    }
 
+    // ---------------- Chat ----------------
 
+    @FXML
+    void openUser1(ActionEvent event) {
+        openChatWindow("client-view.fxml", "User 1 - Client", 80);
+    }
+
+    @FXML
+    void openUser2(ActionEvent event) {
+        openChatWindow("server-view.fxml", "User 2 - Server", 600);
+    }
+
+    private void openChatWindow(String fxml, String title, double x) {
+        try {
+            FXMLLoader loader = new FXMLLoader(NetworkApplication.class.getResource(fxml));
+            Parent root = loader.load();
+            ChatController controller = loader.getController();
+            Stage stage = new Stage();
+            stage.setTitle(title);
+            stage.setScene(new Scene(root));
+            stage.setX(x);
+            stage.setY(150);
+            stage.setOnHidden(e -> controller.shutdown());
+            stage.show();
+        } catch (IOException e) {
+            resultArea.appendText("Could not open chat window: " + e.getMessage() + "\n");
+        }
     }
 
     private void updateTextClient(String message) {
